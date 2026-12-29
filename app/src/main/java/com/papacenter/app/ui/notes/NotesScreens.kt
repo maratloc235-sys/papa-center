@@ -1,5 +1,13 @@
 package com.papacenter.app.ui.notes
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.papacenter.app.PapaApp
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import com.papacenter.app.ui.common.LocalFestive
@@ -64,25 +72,43 @@ fun NotesScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
     val notes by vm.notes.collectAsStateWithLifecycle()
     val query by vm.query.collectAsStateWithLifecycle()
 
-    TabScaffold("Заметки", onSettings, onAdd = { onOpen(0) }) { padding ->
+    val festive = LocalFestive.current
+    val showGreeting = LocalShowGreeting.current
+    val prefs = (LocalContext.current.applicationContext as PapaApp).container.settings
+    val settings by prefs.settings.collectAsStateWithLifecycle()
+    // После нажатия большая плашка сворачивается в значок в заголовке.
+    val collapsed = festive && settings.cardCollapsed
+
+    TabScaffold(
+        "Заметки", onSettings, onAdd = { onOpen(0) },
+        actions = {
+            if (collapsed) IconButton(
+                { showGreeting() },
+                Modifier.semantics { contentDescription = "Открыть поздравление" },
+            ) { Text("🎂", style = MaterialTheme.typography.headlineSmall) }
+        },
+    ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            val hour = LocalTime.now().hour
-            val greeting = when (hour) {
-                in 5..11 -> "Доброе утро!"
-                in 12..17 -> "Добрый день!"
-                in 18..22 -> "Добрый вечер!"
-                else -> "Доброй ночи!"
-            }
-            val festive = LocalFestive.current
-            val showGreeting = LocalShowGreeting.current
-            Column(
-                Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()
-                    .clip(MaterialTheme.shapes.large)
-                    .clickable(enabled = festive, onClickLabel = "Открыть поздравление") { showGreeting() }
-                    .background(heroBrush(), MaterialTheme.shapes.large).padding(20.dp),
-            ) {
-                Text(if (festive) "🎉 " + stringResource(R.string.birthday_title) else greeting, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Text(if (festive) "Нажмите, чтобы открыть поздравление" else stringResource(R.string.dedication), color = MaterialTheme.colorScheme.onPrimaryContainer)
+            AnimatedVisibility(!collapsed, exit = shrinkVertically() + scaleOut() + fadeOut()) {
+                val hour = LocalTime.now().hour
+                val greeting = when (hour) {
+                    in 5..11 -> "Доброе утро!"
+                    in 12..17 -> "Добрый день!"
+                    in 18..22 -> "Добрый вечер!"
+                    else -> "Доброй ночи!"
+                }
+                Column(
+                    Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()
+                        .clip(MaterialTheme.shapes.large)
+                        .clickable(enabled = festive, onClickLabel = "Открыть поздравление") {
+                            prefs.update(settings.copy(cardCollapsed = true))
+                            showGreeting()
+                        }
+                        .background(heroBrush(), MaterialTheme.shapes.large).padding(20.dp),
+                ) {
+                    Text(if (festive) "🎉 " + stringResource(R.string.birthday_title) else greeting, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(if (festive) "Нажмите, чтобы открыть поздравление" else stringResource(R.string.dedication), color = MaterialTheme.colorScheme.onPrimaryContainer)
+                }
             }
             OutlinedTextField(
                 query, { vm.query.value = it },
@@ -104,7 +130,7 @@ fun NotesScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(list, key = { it.id }) { note ->
-                    Card(onClick = { onOpen(note.id) }, Modifier.fillMaxWidth()) {
+                    Card(onClick = { onOpen(note.id) }, Modifier.animateItem().fillMaxWidth()) {
                         val accent = categoryColor(note.id.toString())
                         Column(
                             Modifier.fillMaxWidth()

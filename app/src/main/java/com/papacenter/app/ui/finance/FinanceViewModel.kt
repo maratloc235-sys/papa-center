@@ -1,5 +1,8 @@
 package com.papacenter.app.ui.finance
 
+import com.papacenter.app.domain.usecase.DatedAmount
+import com.papacenter.app.domain.usecase.Statistics
+import com.papacenter.app.domain.usecase.StatisticsCalculator
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -52,6 +55,26 @@ class FinanceViewModel(private val repo: FinanceRepository, categoryRepo: Catego
     fun csvRows(items: List<Transaction>) = items.sortedBy { it.date }.map {
         CsvRow(LocalDate.ofEpochDay(it.date), it.type.label, it.category, it.note, it.amount)
     }
+}
+
+data class StatisticsState(val statistics: Statistics, val colors: Map<String, String>)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class StatisticsViewModel(repo: FinanceRepository, categoryRepo: CategoryRepository) : ViewModel() {
+    val period = MutableStateFlow(6)
+
+    val state = period.flatMapLatest { months ->
+        val end = YearMonth.now()
+        combine(repo.period(end, months), categoryRepo.categories) { items, categories ->
+            val amounts = items.map {
+                DatedAmount(LocalDate.ofEpochDay(it.date), Amount(it.amount, it.type, it.category))
+            }
+            StatisticsState(
+                StatisticsCalculator.calculate(amounts, end, months),
+                categories.filter { it.type == TxType.EXPENSE.name }.associate { it.name to it.colorHex },
+            )
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 }
 
 class TransactionEditViewModel(

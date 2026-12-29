@@ -1,5 +1,11 @@
 package com.papacenter.app.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import com.papacenter.app.ui.finance.StatisticsScreen
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -75,12 +81,18 @@ fun PapaNavHost(openReminders: Boolean, onRemindersOpened: () -> Unit) {
             }
         },
     ) { padding ->
-        NavHost(nav, NavItem.NOTES.route, Modifier.padding(bottom = padding.calculateBottomPadding()).consumeWindowInsets(PaddingValues(bottom = padding.calculateBottomPadding()))) {
+        NavHost(nav, NavItem.NOTES.route, Modifier.padding(bottom = padding.calculateBottomPadding()).consumeWindowInsets(PaddingValues(bottom = padding.calculateBottomPadding())),
+            enterTransition = { fadeIn(tween(250)) + slideInHorizontally(tween(250)) { it / 8 } },
+            exitTransition = { fadeOut(tween(150)) },
+            popEnterTransition = { fadeIn(tween(250)) + slideInHorizontally(tween(250)) { -it / 8 } },
+            popExitTransition = { fadeOut(tween(150)) + slideOutHorizontally(tween(150)) { it / 8 } },
+        ) {
             val idArg = listOf(navArgument("id") { type = NavType.LongType })
             composable(NavItem.NOTES.route) { NotesScreen({ nav.navigate("note/$it") }, settings) }
             composable(NavItem.REMINDERS.route) { RemindersScreen({ nav.navigate("reminder/$it") }, settings) }
             composable(NavItem.SHOPPING.route) { ShoppingScreen(settings) }
-            composable(NavItem.FINANCE.route) { FinanceScreen({ nav.navigate("transaction/$it") }, settings) }
+            composable(NavItem.FINANCE.route) { FinanceScreen({ nav.navigate("transaction/$it") }, { nav.navigate("statistics") { launchSingleTop = true } }, settings) }
+            composable("statistics") { StatisticsScreen { nav.popBackStack() } }
             composable("note/{id}", idArg) { NoteEditScreen(it.arguments!!.getLong("id")) { nav.popBackStack() } }
             composable("reminder/{id}", idArg) { ReminderEditScreen(it.arguments!!.getLong("id")) { nav.popBackStack() } }
             composable("transaction/{id}", idArg) { TransactionEditScreen(it.arguments!!.getLong("id")) { nav.popBackStack() } }

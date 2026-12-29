@@ -1,5 +1,10 @@
 package com.papacenter.app.ui.common
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -97,12 +102,16 @@ private fun Confetti() {
 
 @Composable
 private fun Balloons() {
-    Canvas(Modifier.fillMaxWidth().height(180.dp)) {
+    val sway by rememberInfiniteTransition(label = "balloons").animateFloat(
+        -1f, 1f, infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "sway",
+    )
+    Canvas(Modifier.fillMaxWidth().height(190.dp)) {
         val width = 70.dp.toPx()
         val height = 88.dp.toPx()
         listOf(0.2f to 30.dp.toPx(), 0.5f to 0f, 0.8f to 40.dp.toPx()).forEachIndexed { i, (x, top) ->
-            val left = size.width * x - width / 2
-            val bottom = Offset(size.width * x, top + height)
+            val shift = sway * 7.dp.toPx() * if (i % 2 == 0) 1 else -1
+            val left = size.width * x - width / 2 + shift
+            val bottom = Offset(size.width * x + shift, top + height)
             drawLine(Color.Gray, bottom, Offset(size.width / 2, size.height), 2.dp.toPx())
             drawOval(partyColors[i], Offset(left, top), Size(width, height))
             drawOval(Color.White.copy(alpha = 0.35f), Offset(left + width * 0.18f, top + height * 0.14f), Size(width * 0.2f, height * 0.28f))
@@ -114,11 +123,13 @@ private fun Balloons() {
 @Composable
 fun BirthdayGreeting(onClose: () -> Unit) {
     BackHandler(onBack = onClose)
+    val pop = remember { Animatable(0.6f) }
+    LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)) }
     Surface(Modifier.fillMaxSize()) {
         Box {
             Confetti()
             Column(
-                Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+                Modifier.fillMaxSize().graphicsLayer { scaleX = pop.value; scaleY = pop.value }.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

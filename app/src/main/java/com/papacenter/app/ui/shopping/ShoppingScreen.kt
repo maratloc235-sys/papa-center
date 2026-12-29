@@ -1,5 +1,7 @@
 package com.papacenter.app.ui.shopping
 
+import androidx.compose.animation.core.animateFloatAsState
+import com.papacenter.app.ui.common.animatedAmount
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.ui.draw.clip
@@ -103,8 +105,9 @@ fun ShoppingScreen(onSettings: () -> Unit) {
             ) {
                 val onHero = MaterialTheme.colorScheme.onPrimaryContainer
                 Text("Осталось купить на", color = onHero)
-                Text(Money.format(total), color = onHero, style = MaterialTheme.typography.headlineMedium)
-                LinearProgressIndicator(progress = { bought.toFloat() / list.size }, Modifier.fillMaxWidth().height(8.dp))
+                Text(Money.format(animatedAmount(total)), color = onHero, style = MaterialTheme.typography.headlineMedium)
+                val done by animateFloatAsState(bought.toFloat() / list.size, label = "bought")
+                LinearProgressIndicator(progress = { done }, Modifier.fillMaxWidth().height(8.dp))
                 Text("Куплено $bought из ${list.size}", color = onHero)
             }
             LazyColumn(
@@ -113,7 +116,9 @@ fun ShoppingScreen(onSettings: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(list, key = { it.id }) { item ->
-                    ShoppingRow(item, onToggle = { vm.save(item.copy(isBought = it)) }, onEdit = { editing = item.id }, onRemove = { remove(item) })
+                    Box(Modifier.animateItem()) {
+                        ShoppingRow(item, onToggle = { vm.save(item.copy(isBought = it)) }, onEdit = { editing = item.id }, onRemove = { remove(item) })
+                    }
                 }
             }
         }

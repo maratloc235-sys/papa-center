@@ -1,5 +1,17 @@
 package com.papacenter.app.ui.settings
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import android.content.Context
 import android.net.Uri
 import android.widget.Toast
@@ -7,8 +19,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -17,7 +27,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -71,7 +80,6 @@ private fun restore(container: AppContainer, context: Context, uri: Uri) =
         }
     }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current.applicationContext
@@ -102,7 +110,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(settings.festive, role = Role.Switch) {
-                    container.settings.update(settings.copy(festive = it))
+                    container.settings.update(settings.copy(festive = it, cardCollapsed = false))
                 },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -110,14 +118,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 Switch(settings.festive, onCheckedChange = null)
             }
             Text("Размер шрифта")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FontSize.entries.forEach {
-                    FilterChip(
-                        settings.fontSize == it, { container.settings.update(settings.copy(fontSize = it)) },
-                        { Text(it.label) }, Modifier.heightIn(min = 48.dp),
-                    )
-                }
-            }
+            FontSizeSelector(settings.fontSize) { container.settings.update(settings.copy(fontSize = it)) }
             Button({ save.launch("papa-center-backup.json") }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text("Сохранить резервную копию")
             }
@@ -133,5 +134,32 @@ fun SettingsScreen(onBack: () -> Unit) {
             onConfirm = { restore(container, context, Uri.parse(uri)) },
             onDismiss = { pending = null },
         )
+    }
+}
+
+/** Три равные кнопки в один ряд. */
+@Composable
+private fun FontSizeSelector(selected: FontSize, onSelect: (FontSize) -> Unit) {
+    // Подписи не растут вместе с выбранным размером, иначе не помещаются в ряд.
+    val textSize = with(LocalDensity.current) { 15.dp.toSp() }
+    Row(
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FontSize.entries.forEach {
+            val active = it == selected
+            Surface(
+                selected = active,
+                onClick = { onSelect(it) },
+                modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 56.dp).semantics { role = Role.RadioButton },
+                shape = MaterialTheme.shapes.small,
+                color = if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                border = if (active) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            ) {
+                Box(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+                    Text(it.label, fontSize = textSize, lineHeight = textSize * 1.3f, textAlign = TextAlign.Center)
+                }
+            }
+        }
     }
 }

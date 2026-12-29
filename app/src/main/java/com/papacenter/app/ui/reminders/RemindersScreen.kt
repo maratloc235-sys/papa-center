@@ -1,5 +1,6 @@
 package com.papacenter.app.ui.reminders
 
+import androidx.compose.foundation.layout.Box
 import com.papacenter.app.ui.common.SectionHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -98,9 +99,11 @@ fun RemindersScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
             val (done, active) = list.partition { it.isDone }
             fun section(title: String, part: List<Reminder>) {
                 if (part.isEmpty()) return
-                item(key = title) { SectionHeader(title) }
+                item(key = title) { Box(Modifier.animateItem()) { SectionHeader(title) } }
                 items(part, key = { it.id }) { r ->
-                    ReminderCard(r, { onOpen(r.id) }, { vm.setDone(r.id, it) }, { toDelete = r.id })
+                    Box(Modifier.animateItem()) {
+                        ReminderCard(r, { onOpen(r.id) }, { vm.setDone(r.id, it) }, { toDelete = r.id })
+                    }
                 }
             }
             section("Предстоящие", active)
