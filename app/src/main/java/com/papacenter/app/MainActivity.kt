@@ -1,5 +1,12 @@
 package com.papacenter.app
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.papacenter.app.ui.common.BirthdayGreeting
+import com.papacenter.app.ui.common.LocalFestive
+import com.papacenter.app.ui.common.LocalShowGreeting
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -19,6 +26,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handle(intent)
+        val fromNotification = openReminders.value
         val prefs = (application as PapaApp).container.settings
         setContent {
             val settings by prefs.settings.collectAsStateWithLifecycle()
@@ -30,7 +38,17 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
             PapaTheme(settings) {
-                PapaNavHost(openReminders.value) { openReminders.value = false }
+                // Поздравление появляется при запуске и открывается заново с карточки на вкладке «Заметки».
+                var greeting by rememberSaveable { mutableStateOf(settings.festive && !fromNotification) }
+                CompositionLocalProvider(
+                    LocalFestive provides settings.festive,
+                    LocalShowGreeting provides { greeting = true },
+                ) {
+                    Box {
+                        PapaNavHost(openReminders.value) { openReminders.value = false }
+                        if (greeting && settings.festive) BirthdayGreeting { greeting = false }
+                    }
+                }
             }
         }
     }

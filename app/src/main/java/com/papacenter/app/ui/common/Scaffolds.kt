@@ -1,5 +1,6 @@
 package com.papacenter.app.ui.common
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -28,13 +29,16 @@ fun TabScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) = Scaffold(
     topBar = {
-        TopAppBar(
-            title = { Text(title, maxLines = 1, style = MaterialTheme.typography.headlineMedium) },
-            actions = {
-                actions()
-                IconButton(onSettings) { Icon(Icons.Filled.Settings, "Настройки") }
-            },
-        )
+        Column {
+            TopAppBar(
+                title = { Text(title, maxLines = 1, style = MaterialTheme.typography.headlineMedium) },
+                actions = {
+                    actions()
+                    IconButton(onSettings) { Icon(Icons.Filled.Settings, "Настройки") }
+                },
+            )
+            if (LocalFestive.current) Garland()
+        }
     },
     floatingActionButton = {
         ExtendedFloatingActionButton(

@@ -100,6 +100,15 @@ fun SettingsScreen(onBack: () -> Unit) {
                 Text("Тёмная тема", Modifier.weight(1f))
                 Switch(settings.darkTheme, onCheckedChange = null)
             }
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(settings.festive, role = Role.Switch) {
+                    container.settings.update(settings.copy(festive = it))
+                },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Праздничная тема 🎂", Modifier.weight(1f))
+                Switch(settings.festive, onCheckedChange = null)
+            }
             Text("Размер шрифта")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FontSize.entries.forEach {

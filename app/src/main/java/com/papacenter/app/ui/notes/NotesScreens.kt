@@ -1,5 +1,9 @@
 package com.papacenter.app.ui.notes
 
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import com.papacenter.app.ui.common.LocalFestive
+import com.papacenter.app.ui.common.LocalShowGreeting
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.drawBehind
@@ -69,12 +73,16 @@ fun NotesScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
                 in 18..22 -> "Добрый вечер!"
                 else -> "Доброй ночи!"
             }
+            val festive = LocalFestive.current
+            val showGreeting = LocalShowGreeting.current
             Column(
-                Modifier.padding(horizontal = 16.dp).fillMaxWidth()
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()
+                    .clip(MaterialTheme.shapes.large)
+                    .clickable(enabled = festive, onClickLabel = "Открыть поздравление") { showGreeting() }
                     .background(heroBrush(), MaterialTheme.shapes.large).padding(20.dp),
             ) {
-                Text(greeting, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Text(stringResource(R.string.dedication), color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(if (festive) "🎉 " + stringResource(R.string.birthday_title) else greeting, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(if (festive) "Нажмите, чтобы открыть поздравление" else stringResource(R.string.dedication), color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
             OutlinedTextField(
                 query, { vm.query.value = it },

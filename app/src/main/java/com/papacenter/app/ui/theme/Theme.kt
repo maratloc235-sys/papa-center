@@ -48,6 +48,34 @@ private val PapaShapes = Shapes(
     medium = RoundedCornerShape(22.dp), large = RoundedCornerShape(26.dp),
 )
 
+private val PartyDark = darkColorScheme(
+    primary = Color(0xFFFFC94A), onPrimary = Color(0xFF3A2600),
+    primaryContainer = Color(0xFF6A2C70), onPrimaryContainer = Color(0xFFFFE8F4),
+    secondary = Color(0xFF6FE0D2), onSecondary = Color(0xFF00363A),
+    secondaryContainer = Color(0xFF8A2F55), onSecondaryContainer = Color(0xFFFFE3EC),
+    tertiaryContainer = Color(0xFF1F5F5B), onTertiaryContainer = Color(0xFFD5FFF8),
+    background = Color(0xFF1D1128), onBackground = Color(0xFFF6EAFB),
+    surface = Color(0xFF1D1128), onSurface = Color(0xFFF6EAFB),
+    surfaceVariant = Color(0xFF45304F), onSurfaceVariant = Color(0xFFDCC7E4),
+    surfaceContainerLow = Color(0xFF261733), surfaceContainer = Color(0xFF2B1B39),
+    surfaceContainerHigh = Color(0xFF342243), surfaceContainerHighest = Color(0xFF33213F),
+    outline = Color(0xFFA98CB5),
+)
+
+private val PartyLight = lightColorScheme(
+    primary = Color(0xFFB0246B), onPrimary = Color.White,
+    primaryContainer = Color(0xFFFFD6EA), onPrimaryContainer = Color(0xFF3E0022),
+    secondary = Color(0xFF006A63), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFE6AE), onSecondaryContainer = Color(0xFF261A00),
+    tertiaryContainer = Color(0xFFB9F2EA), onTertiaryContainer = Color(0xFF00201D),
+    background = Color(0xFFFFF7FB), onBackground = Color(0xFF22191F),
+    surface = Color(0xFFFFF7FB), onSurface = Color(0xFF22191F),
+    surfaceVariant = Color(0xFFF3DDEA), onSurfaceVariant = Color(0xFF51434B),
+    surfaceContainerLow = Color(0xFFFDF0F6), surfaceContainer = Color(0xFFF9EAF2),
+    surfaceContainerHigh = Color(0xFFF5E3ED), surfaceContainerHighest = Color(0xFFFCE9F3),
+    outline = Color(0xFF83737C),
+)
+
 private fun TextStyle.atLeast16() =
     if (fontSize.value < 16f) copy(fontSize = 16.sp, lineHeight = 22.sp) else this
 
@@ -69,7 +97,11 @@ fun PapaTheme(settings: Settings, content: @Composable () -> Unit) {
     // Размер из настроек приложения умножается на системный.
     CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * settings.fontSize.scale)) {
         MaterialTheme(
-            colorScheme = if (settings.darkTheme) Dark else Light,
+            colorScheme = when {
+                settings.festive -> if (settings.darkTheme) PartyDark else PartyLight
+                settings.darkTheme -> Dark
+                else -> Light
+            },
             typography = PapaTypography,
             shapes = PapaShapes,
             content = content,
