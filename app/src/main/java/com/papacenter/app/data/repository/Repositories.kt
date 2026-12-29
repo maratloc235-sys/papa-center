@@ -38,6 +38,9 @@ class ShoppingRepository(private val dao: ShoppingDao) {
 class FinanceRepository(private val dao: TransactionDao) {
     fun month(month: YearMonth) =
         dao.observeBetween(month.atDay(1).toEpochDay(), month.atEndOfMonth().toEpochDay())
+    fun period(end: YearMonth, months: Int) = dao.observeBetween(
+        end.minusMonths(months - 1L).atDay(1).toEpochDay(), end.atEndOfMonth().toEpochDay(),
+    )
     suspend fun get(id: Long) = dao.get(id)
     suspend fun save(tx: Transaction) { dao.upsert(tx) }
     suspend fun delete(id: Long) = dao.delete(id)

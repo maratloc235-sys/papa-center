@@ -1,5 +1,7 @@
 package com.papacenter.app.ui.finance
 
+import androidx.compose.material.icons.filled.BarChart
+import com.papacenter.app.ui.common.animatedAmount
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Color
 import com.papacenter.app.ui.common.LetterBadge
@@ -51,7 +53,7 @@ private val ru = Locale("ru")
 private val dayFormat = DateTimeFormatter.ofPattern("d MMMM", ru)
 
 @Composable
-fun FinanceScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
+fun FinanceScreen(onOpen: (Long) -> Unit, onStatistics: () -> Unit, onSettings: () -> Unit) {
     val vm = appViewModel { FinanceViewModel(it.finance, it.categories) }
     val state by vm.state.collectAsStateWithLifecycle()
     val month by vm.month.collectAsStateWithLifecycle()
@@ -61,6 +63,7 @@ fun FinanceScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
     TabScaffold(
         "Финансы", onSettings, onAdd = { onOpen(0) },
         actions = {
+            IconButton(onStatistics) { Icon(Icons.Filled.BarChart, "Статистика") }
             val items = state?.items
             if (!items.isNullOrEmpty()) IconButton({
                 scope.launch {
@@ -91,9 +94,9 @@ fun FinanceScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text("Баланс за месяц", color = onHero)
-                    Text(Money.format(data.summary.balance), color = onHero, style = MaterialTheme.typography.headlineMedium)
-                    SummaryLine("↑ Доход", data.summary.income, onHero)
-                    SummaryLine("↓ Расход", data.summary.expense, onHero)
+                    Text(Money.format(animatedAmount(data.summary.balance)), color = onHero, style = MaterialTheme.typography.headlineMedium)
+                    SummaryLine("↑ Доход", animatedAmount(data.summary.income), onHero)
+                    SummaryLine("↓ Расход", animatedAmount(data.summary.expense), onHero)
                 }
             }
             if (data.items.isEmpty()) item {
@@ -105,7 +108,7 @@ fun FinanceScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
             } else {
                 if (data.summary.shares.isNotEmpty()) item { PieChart(data.summary.shares, data.colors) }
                 items(data.items, key = { it.id }) { tx ->
-                    Card(onClick = { onOpen(tx.id) }, Modifier.fillMaxWidth()) {
+                    Card(onClick = { onOpen(tx.id) }, Modifier.animateItem().fillMaxWidth()) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             val hex = data.colors[tx.category].takeIf { tx.type == TxType.EXPENSE }
                             LetterBadge(tx.category, categoryColor(tx.category, hex))
