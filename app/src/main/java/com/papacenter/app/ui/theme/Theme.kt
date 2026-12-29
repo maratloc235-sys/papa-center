@@ -1,5 +1,9 @@
 package com.papacenter.app.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -22,7 +26,7 @@ private val Dark = darkColorScheme(
     surface = Color(0xFF1A1512), onSurface = Color(0xFFEFE3D5),
     surfaceVariant = Color(0xFF3A3029), onSurfaceVariant = Color(0xFFD6C6B4),
     surfaceContainerLow = Color(0xFF221C17), surfaceContainer = Color(0xFF27201A),
-    surfaceContainerHigh = Color(0xFF302720), surfaceContainerHighest = Color(0xFF3A3029),
+    surfaceContainerHigh = Color(0xFF302720), surfaceContainerHighest = Color(0xFF2D251E),
     outline = Color(0xFFA08D78),
 )
 
@@ -35,8 +39,13 @@ private val Light = lightColorScheme(
     surface = Color(0xFFFFF8F0), onSurface = Color(0xFF201B13),
     surfaceVariant = Color(0xFFEDE1CF), onSurfaceVariant = Color(0xFF4D4639),
     surfaceContainerLow = Color(0xFFFAF2E6), surfaceContainer = Color(0xFFF5ECDF),
-    surfaceContainerHigh = Color(0xFFEFE6D9), surfaceContainerHighest = Color(0xFFE9E1D4),
+    surfaceContainerHigh = Color(0xFFEFE6D9), surfaceContainerHighest = Color(0xFFF4EADA),
     outline = Color(0xFF7F7667),
+)
+
+private val PapaShapes = Shapes(
+    extraSmall = RoundedCornerShape(12.dp), small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(22.dp), large = RoundedCornerShape(26.dp),
 )
 
 private fun TextStyle.atLeast16() =
@@ -44,9 +53,11 @@ private fun TextStyle.atLeast16() =
 
 private val PapaTypography = Typography().run {
     copy(
+        headlineMedium = headlineMedium.copy(fontWeight = FontWeight.Bold),
+        titleLarge = titleLarge.copy(fontWeight = FontWeight.Bold),
         bodyLarge = bodyLarge.copy(fontSize = 18.sp, lineHeight = 26.sp),
         bodyMedium = bodyMedium.atLeast16(), bodySmall = bodySmall.atLeast16(),
-        titleMedium = titleMedium.copy(fontSize = 19.sp), titleSmall = titleSmall.atLeast16(),
+        titleMedium = titleMedium.copy(fontSize = 19.sp, fontWeight = FontWeight.SemiBold), titleSmall = titleSmall.atLeast16(),
         labelLarge = labelLarge.atLeast16(), labelMedium = labelMedium.atLeast16(),
         labelSmall = labelSmall.atLeast16(),
     )
@@ -60,6 +71,7 @@ fun PapaTheme(settings: Settings, content: @Composable () -> Unit) {
         MaterialTheme(
             colorScheme = if (settings.darkTheme) Dark else Light,
             typography = PapaTypography,
+            shapes = PapaShapes,
             content = content,
         )
     }

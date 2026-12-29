@@ -1,5 +1,12 @@
 package com.papacenter.app.ui.notes
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import com.papacenter.app.ui.common.categoryColor
+import com.papacenter.app.ui.common.heroBrush
+import java.time.LocalTime
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,7 +62,20 @@ fun NotesScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
 
     TabScaffold("Заметки", onSettings, onAdd = { onOpen(0) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            Text(stringResource(R.string.dedication), Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.primary)
+            val hour = LocalTime.now().hour
+            val greeting = when (hour) {
+                in 5..11 -> "Доброе утро!"
+                in 12..17 -> "Добрый день!"
+                in 18..22 -> "Добрый вечер!"
+                else -> "Доброй ночи!"
+            }
+            Column(
+                Modifier.padding(horizontal = 16.dp).fillMaxWidth()
+                    .background(heroBrush(), MaterialTheme.shapes.large).padding(20.dp),
+            ) {
+                Text(greeting, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(stringResource(R.string.dedication), color = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
             OutlinedTextField(
                 query, { vm.query.value = it },
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -65,6 +85,7 @@ fun NotesScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
                     if (query.isNotEmpty()) IconButton({ vm.query.value = "" }) { Icon(Icons.Filled.Close, "Очистить поиск") }
                 },
                 singleLine = true,
+                shape = CircleShape,
             )
             val list = notes ?: return@Column
             if (list.isEmpty()) {
@@ -76,7 +97,12 @@ fun NotesScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
             ) {
                 items(list, key = { it.id }) { note ->
                     Card(onClick = { onOpen(note.id) }, Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(16.dp)) {
+                        val accent = categoryColor(note.id.toString())
+                        Column(
+                            Modifier.fillMaxWidth()
+                                .drawBehind { drawRect(accent, size = Size(6.dp.toPx(), size.height)) }
+                                .padding(start = 22.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
+                        ) {
                             Text(note.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             if (note.content.isNotEmpty()) Text(note.content, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(

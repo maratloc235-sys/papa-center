@@ -1,5 +1,6 @@
 package com.papacenter.app.ui.reminders
 
+import com.papacenter.app.ui.common.SectionHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,18 +42,42 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val format = DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm", Locale("ru"))
+private val dayFormat = DateTimeFormatter.ofPattern("d MMMM, EEEE", Locale("ru"))
+private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
 
-private fun subtitle(r: Reminder): String {
-    val at = r.snoozeUntil ?: r.triggerAt
-    val text = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).format(format)
-    val extra = when {
-        r.isDone -> ""
-        r.snoozeUntil != null -> " · отложено"
-        at <= System.currentTimeMillis() -> " · просрочено"
-        else -> ""
+private fun moment(r: Reminder) = Instant.ofEpochMilli(r.snoozeUntil ?: r.triggerAt).atZone(ZoneId.systemDefault())
+
+private fun isOverdue(r: Reminder) =
+    !r.isDone && r.snoozeUntil == null && r.triggerAt <= System.currentTimeMillis()
+
+private fun subtitle(r: Reminder): String = listOfNotNull(
+    moment(r).format(dayFormat),
+    r.repeatRule.takeIf { it != RepeatRule.NONE }?.label?.lowercase(),
+    "отложено".takeIf { !r.isDone && r.snoozeUntil != null },
+    "просрочено".takeIf { isOverdue(r) },
+).joinToString(" · ")
+
+@Composable
+private fun ReminderCard(r: Reminder, onOpen: () -> Unit, onDone: (Boolean) -> Unit, onDelete: () -> Unit) {
+    val decoration = if (r.isDone) TextDecoration.LineThrough else null
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val accent = when {
+        r.isDone -> muted
+        isOverdue(r) -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.primary
     }
-    return if (r.repeatRule == RepeatRule.NONE) text + extra else "$text · ${r.repeatRule.label.lowercase()}$extra"
+    Card(onClick = onOpen, Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(r.isDone, onDone, Modifier.semantics { contentDescription = "Выполнено: ${r.title}" })
+            Column(Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 8.dp)) {
+                Text(moment(r).format(timeFormat), color = accent, style = MaterialTheme.typography.headlineMedium, textDecoration = decoration)
+                Text(r.title, style = MaterialTheme.typography.titleMedium, textDecoration = decoration)
+                if (r.description.isNotEmpty()) Text(r.description, maxLines = 2, textDecoration = decoration)
+                Text(subtitle(r), color = if (isOverdue(r)) accent else muted)
+            }
+            IconButton(onDelete) { Icon(Icons.Filled.Delete, "Удалить напоминание", tint = muted) }
+        }
+    }
 }
 
 @Composable
@@ -70,20 +95,16 @@ fun RemindersScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(list, key = { it.id }) { r ->
-                val decoration = if (r.isDone) TextDecoration.LineThrough else null
-                Card(onClick = { onOpen(r.id) }, Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(r.isDone, { vm.setDone(r.id, it) }, Modifier.semantics { contentDescription = "Выполнено: ${r.title}" })
-                        Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                            Text(r.title, style = MaterialTheme.typography.titleMedium, textDecoration = decoration)
-                            if (r.description.isNotEmpty()) Text(r.description, maxLines = 2, textDecoration = decoration)
-                            Text(subtitle(r), color = MaterialTheme.colorScheme.onSurfaceVariant, textDecoration = decoration)
-                        }
-                        IconButton({ toDelete = r.id }) { Icon(Icons.Filled.Delete, "Удалить напоминание") }
-                    }
+            val (done, active) = list.partition { it.isDone }
+            fun section(title: String, part: List<Reminder>) {
+                if (part.isEmpty()) return
+                item(key = title) { SectionHeader(title) }
+                items(part, key = { it.id }) { r ->
+                    ReminderCard(r, { onOpen(r.id) }, { vm.setDone(r.id, it) }, { toDelete = r.id })
                 }
             }
+            section("Предстоящие", active)
+            section("Выполненные", done)
         }
     }
     toDelete?.let { id ->

@@ -1,5 +1,11 @@
 package com.papacenter.app.ui.common
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import com.papacenter.app.domain.model.DefaultCategories
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -54,7 +60,9 @@ fun EmptyState(icon: ImageVector, text: String, button: String, onClick: () -> U
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(icon, contentDescription = null, Modifier.size(96.dp), tint = MaterialTheme.colorScheme.primary)
+        Box(Modifier.size(144.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape), Alignment.Center) {
+            Icon(icon, contentDescription = null, Modifier.size(72.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+        }
         Text(text, Modifier.padding(vertical = 16.dp), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Button(onClick, Modifier.heightIn(min = 56.dp)) { Text(button) }
     }
@@ -101,3 +109,30 @@ fun CategoryPicker(names: List<String>, selected: String, onSelect: (String) -> 
         dismissButton = { TextButton({ adding = false }) { Text("Отмена") } },
     )
 }
+
+/** Цвет категории: сохранённый или постоянный, вычисленный по названию. */
+fun categoryColor(name: String, hex: String? = null): Color {
+    val value = hex ?: DefaultCategories.palette[name.hashCode().mod(DefaultCategories.palette.size)]
+    return Color(android.graphics.Color.parseColor(value))
+}
+
+@Composable
+fun LetterBadge(name: String, color: Color) {
+    Box(Modifier.size(48.dp).background(color.copy(alpha = 0.28f), CircleShape), Alignment.Center) {
+        Text(name.take(1).uppercase(), style = MaterialTheme.typography.titleLarge)
+    }
+}
+
+@Composable
+fun SectionHeader(text: String) {
+    Text(
+        text, Modifier.padding(start = 4.dp, top = 8.dp),
+        color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall,
+    )
+}
+
+/** Тёплый градиент для главных карточек экрана. */
+@Composable
+fun heroBrush() = Brush.linearGradient(
+    listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.secondaryContainer)
+)

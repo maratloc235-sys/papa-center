@@ -1,5 +1,10 @@
 package com.papacenter.app.ui.finance
 
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
+import com.papacenter.app.ui.common.LetterBadge
+import com.papacenter.app.ui.common.categoryColor
+import com.papacenter.app.ui.common.heroBrush
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -80,12 +85,15 @@ fun FinanceScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
             }
             val data = state?.takeIf { it.month == month } ?: return@LazyColumn
             item {
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp)) {
-                        SummaryLine("Доход", data.summary.income)
-                        SummaryLine("Расход", data.summary.expense)
-                        SummaryLine("Баланс", data.summary.balance)
-                    }
+                val onHero = MaterialTheme.colorScheme.onPrimaryContainer
+                Column(
+                    Modifier.fillMaxWidth().background(heroBrush(), MaterialTheme.shapes.large).padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text("Баланс за месяц", color = onHero)
+                    Text(Money.format(data.summary.balance), color = onHero, style = MaterialTheme.typography.headlineMedium)
+                    SummaryLine("↑ Доход", data.summary.income, onHero)
+                    SummaryLine("↓ Расход", data.summary.expense, onHero)
                 }
             }
             if (data.items.isEmpty()) item {
@@ -99,7 +107,9 @@ fun FinanceScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
                 items(data.items, key = { it.id }) { tx ->
                     Card(onClick = { onOpen(tx.id) }, Modifier.fillMaxWidth()) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
+                            val hex = data.colors[tx.category].takeIf { tx.type == TxType.EXPENSE }
+                            LetterBadge(tx.category, categoryColor(tx.category, hex))
+                            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                                 Text(tx.category, style = MaterialTheme.typography.titleMedium)
                                 if (tx.note.isNotEmpty()) Text(tx.note)
                                 Text(LocalDate.ofEpochDay(tx.date).format(dayFormat), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -119,9 +129,9 @@ fun FinanceScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
 }
 
 @Composable
-private fun SummaryLine(label: String, value: Long) {
+private fun SummaryLine(label: String, value: Long, color: Color) {
     Row(Modifier.fillMaxWidth()) {
-        Text(label, Modifier.weight(1f))
-        Text(Money.format(value), style = MaterialTheme.typography.titleMedium)
+        Text(label, Modifier.weight(1f), color = color)
+        Text(Money.format(value), color = color, style = MaterialTheme.typography.titleMedium)
     }
 }

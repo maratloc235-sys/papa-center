@@ -6,7 +6,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -28,14 +29,20 @@ fun TabScaffold(
 ) = Scaffold(
     topBar = {
         TopAppBar(
-            title = { Text(title, maxLines = 1) },
+            title = { Text(title, maxLines = 1, style = MaterialTheme.typography.headlineMedium) },
             actions = {
                 actions()
                 IconButton(onSettings) { Icon(Icons.Filled.Settings, "Настройки") }
             },
         )
     },
-    floatingActionButton = { FloatingActionButton(onAdd) { Icon(Icons.Filled.Add, "Добавить") } },
+    floatingActionButton = {
+        ExtendedFloatingActionButton(
+            onClick = onAdd,
+            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+            text = { Text("Добавить") },
+        )
+    },
     snackbarHost = { snackbar?.let { SnackbarHost(it) } },
     content = content,
 )

@@ -1,5 +1,11 @@
 package com.papacenter.app.ui.shopping
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.draw.clip
+import com.papacenter.app.ui.common.LetterBadge
+import com.papacenter.app.ui.common.categoryColor
+import com.papacenter.app.ui.common.heroBrush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -88,17 +94,29 @@ fun ShoppingScreen(onSettings: () -> Unit) {
         if (list.isEmpty()) {
             EmptyState(Icons.Filled.ShoppingCart, "Список пуст", "Добавить", { editing = 0 }, Modifier.padding(padding))
         } else Column(Modifier.padding(padding).fillMaxSize()) {
-            LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 88.dp)) {
+            val bought = list.count { it.isBought }
+            val total = list.filter { !it.isBought }.sumOf { (it.price ?: 0) * it.quantity }
+            Column(
+                Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth()
+                    .background(heroBrush(), MaterialTheme.shapes.large).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val onHero = MaterialTheme.colorScheme.onPrimaryContainer
+                Text("Осталось купить на", color = onHero)
+                Text(Money.format(total), color = onHero, style = MaterialTheme.typography.headlineMedium)
+                LinearProgressIndicator(progress = { bought.toFloat() / list.size }, Modifier.fillMaxWidth().height(8.dp))
+                Text("Куплено $bought из ${list.size}", color = onHero)
+            }
+            LazyColumn(
+                Modifier.weight(1f),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 items(list, key = { it.id }) { item ->
                     ShoppingRow(item, onToggle = { vm.save(item.copy(isBought = it)) }, onEdit = { editing = item.id }, onRemove = { remove(item) })
                 }
             }
-            val total = list.filter { !it.isBought }.sumOf { (it.price ?: 0) * it.quantity }
-            Text(
-                "Осталось купить на ${Money.format(total)}",
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(16.dp),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            }
         }
     }
 
@@ -124,6 +142,7 @@ private fun ShoppingRow(item: ShoppingItem, onToggle: (Boolean) -> Unit, onEdit:
     )
     SwipeToDismissBox(
         state,
+        modifier = Modifier.clip(MaterialTheme.shapes.medium),
         backgroundContent = {
             Box(
                 Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 24.dp),
@@ -132,12 +151,13 @@ private fun ShoppingRow(item: ShoppingItem, onToggle: (Boolean) -> Unit, onEdit:
         },
     ) {
         Row(
-            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).clickable(onClick = onEdit)
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable(onClick = onEdit)
                 .semantics { customActions = listOf(CustomAccessibilityAction("Удалить") { onRemove(); true }) }
                 .heightIn(min = 64.dp).padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Checkbox(item.isBought, onToggle, Modifier.semantics { contentDescription = "Куплено: ${item.name}" })
+            LetterBadge(item.category, categoryColor(item.category))
             val decoration = if (item.isBought) TextDecoration.LineThrough else null
             Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                 Text(item.name, style = MaterialTheme.typography.titleMedium, textDecoration = decoration)

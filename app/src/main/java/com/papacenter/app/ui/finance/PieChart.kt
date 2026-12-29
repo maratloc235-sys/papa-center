@@ -1,5 +1,8 @@
 package com.papacenter.app.ui.finance
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -27,13 +30,21 @@ private fun color(hex: String?) =
 @Composable
 fun PieChart(shares: List<CategoryShare>, colors: Map<String, String>) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(Modifier.size(200.dp).semantics { contentDescription = "Диаграмма расходов по категориям, значения ниже" }) {
+        Box(Modifier.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(220.dp).semantics { contentDescription = "Диаграмма расходов по категориям, значения ниже" }) {
+            val width = 34.dp.toPx()
+            val ring = Size(size.width - width, size.height - width)
             var start = -90f
             shares.forEach {
                 val sweep = it.fraction * 360f
-                drawArc(color(colors[it.category]), start, sweep, useCenter = true)
+                drawArc(
+                    color(colors[it.category]), start, sweep, useCenter = false,
+                    topLeft = Offset(width / 2, width / 2), size = ring, style = Stroke(width),
+                )
                 start += sweep
             }
+        }
+        Text("Расходы")
         }
         shares.forEach {
             val percent = (it.fraction * 100).roundToInt()
