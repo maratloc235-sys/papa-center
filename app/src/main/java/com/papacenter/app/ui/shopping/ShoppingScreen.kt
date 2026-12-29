@@ -116,7 +116,6 @@ fun ShoppingScreen(onSettings: () -> Unit) {
                     ShoppingRow(item, onToggle = { vm.save(item.copy(isBought = it)) }, onEdit = { editing = item.id }, onRemove = { remove(item) })
                 }
             }
-            }
         }
     }
 
