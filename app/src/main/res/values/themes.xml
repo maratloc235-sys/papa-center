@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.PapaCenter" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window</item>
+    </style>
+    <color name="window">#1A1512</color>
+    <color name="icon_bg">#3A2A1C</color>
+</resources>

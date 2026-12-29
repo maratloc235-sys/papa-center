@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Папин центр</string>
+    <!-- Посвящение: замените на своё, например «Папе от Маши» -->
+    <string name="dedication">Папе — с любовью ❤</string>
+</resources>
